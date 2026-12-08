@@ -7,8 +7,9 @@
 	--text: #f2f5f9;
 	--text-muted: #8a94a6;
 
-	--font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-	--font-body: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-display: "IBM Plex Mono", ui-monospace, monospace;
+	--font-body: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
 	--nav-height: 4.5rem;
 	--page-gutter: clamp(1.25rem, 4vw, 3.5rem);

@@ -4,7 +4,61 @@
 
 <div class="intro float-up" style="--delay: var(--delay-intro)">
 	<p class="eyebrow">Robotics Engineer</p>
-	<h1>Hello, I'm <span>Xander Riddle</span></h1>
+	<h1 id="headline">Hello, I'm <span class="name">Xander Riddle</span></h1>
+	<script is:inline>
+		// Inline so it runs before first paint: every character is wrapped and
+		// hidden up front, so the full headline never flashes before typing.
+		// Hidden characters keep their space, so the layout never shifts.
+		(() => {
+			const h1 = document.getElementById("headline");
+			if (!h1 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+			const chars = [];
+			const split = (node) => {
+				for (const child of [...node.childNodes]) {
+					if (child.nodeType !== Node.TEXT_NODE) {
+						split(child);
+						continue;
+					}
+					const frag = document.createDocumentFragment();
+					for (const ch of child.textContent) {
+						const s = document.createElement("span");
+						s.className = "char";
+						s.textContent = ch;
+						frag.append(s);
+						chars.push(s);
+					}
+					child.replaceWith(frag);
+				}
+			};
+			split(h1);
+
+			const caret = document.createElement("span");
+			caret.className = "caret";
+			caret.setAttribute("aria-hidden", "true");
+			chars[0].before(caret);
+			h1.classList.add("typing");
+
+			// Starts once the intro's float-up is mostly in.
+			const START = 700;
+			const STEP = 75;
+			let i = 0;
+			const next = () => {
+				const c = chars[i++];
+				c.classList.add("on");
+				c.after(caret);
+				if (i === chars.length) {
+					caret.classList.add("idle");
+					setTimeout(() => caret.classList.add("done"), 2400);
+					return;
+				}
+				// Short pause after the comma, slight jitter elsewhere.
+				const pause = c.textContent === "," ? 260 : 0;
+				setTimeout(next, STEP + pause + Math.random() * 40 - 20);
+			};
+			setTimeout(next, START);
+		})();
+	</script>
 	<p class="lede">
 		I'm a 5th year computer science student at Georgia Tech, 
 		and a self proclaimed full stack robotics engineer. I am currently
@@ -22,33 +76,83 @@
 </div>
 
 <style>
-	/* Capped so the lede wraps around 60 characters, rather than stretching to
-	   fill the wider column the text zone gained in v2 — PLAN.md §5. */
-	.intro {
-		max-width: 44ch;
-	}
-
 	.eyebrow {
-		font-family: var(--font-display);
+		font-family: var(--font-mono);
+		font-weight: 500;
 		font-size: 0.8125rem;
-		letter-spacing: 0.16em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--blue);
 		margin-bottom: 1rem;
 	}
 
+	/* Sized so "Xander Riddle" (13 mono chars, ~7.6em) fits on one line in
+	   the 40vw text zone. */
 	h1 {
-		font-size: clamp(2.5rem, 5.2vw, 4.25rem);
+		font-size: clamp(2rem, 4.5vw, 4.25rem);
 		font-weight: 700;
 		letter-spacing: -0.02em;
 		margin-bottom: 1.25rem;
 	}
 
-	h1 span {
+	h1 .name {
 		color: var(--blue);
+		white-space: nowrap;
 	}
 
+	/* Typing effect. The classes are added by the inline script, so these
+	   need :global to reach the spans it creates. */
+	h1:global(.typing .char) {
+		opacity: 0;
+	}
+
+	h1:global(.typing .char.on) {
+		opacity: 1;
+	}
+
+	/* Zero-width inline so moving it between characters never shifts or
+	   rewraps the line; the bar itself is drawn by ::after. */
+	h1 :global(.caret) {
+		position: relative;
+	}
+
+	h1 :global(.caret)::after {
+		content: "";
+		position: absolute;
+		left: 0.04em;
+		top: 50%;
+		width: 0.08em;
+		height: 1em;
+		transform: translateY(-50%);
+		background: var(--blue);
+	}
+
+	/* Solid while typing, blinks once finished, then fades out. */
+	h1 :global(.caret.idle)::after {
+		animation: caret-blink 1s steps(1) infinite;
+	}
+
+	h1 :global(.caret.done) {
+		opacity: 0;
+		transition: opacity 400ms ease-out;
+	}
+
+	@keyframes caret-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@media (max-width: 767px) {
+		h1 {
+			font-size: clamp(2rem, 9vw, 3.5rem);
+		}
+	}
+
+	/* Capped so the lede wraps around 60 characters, rather than stretching to
+	   fill the wider column the text zone gained in v2 — PLAN.md §5. */
 	.lede {
+		max-width: 44ch;
 		color: var(--text-muted);
 		font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
 		margin-bottom: 2rem;
